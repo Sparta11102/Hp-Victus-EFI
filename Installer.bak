@@ -1,0 +1,38 @@
+@echo off
+rem ---------------------------------------------------------------------------
+rem  Installer.bak  --  one-click entry point for the HP Victus 15-fa0xxx EFI
+rem
+rem  Double-click this file. It:
+rem    1. requests Administrator rights (UAC)
+rem    2. lists every disk and asks which one to use
+rem    3. ERASES that disk, reformats it as GPT with a 300 MB EFI partition
+rem    4. generates a fresh SMBIOS
+rem    5. installs the OpenCore EFI
+rem    6. ejects the disk
+rem
+rem  Uses PowerShell 7 if present, otherwise Windows PowerShell 5.1 (always
+rem  available on Windows 10/11), so nothing has to be installed first.
+rem ---------------------------------------------------------------------------
+setlocal
+cd /d "%~dp0"
+
+if not exist "%~dp0Installer.ps1" (
+    echo.
+    echo   ERROR: Installer.ps1 is missing from this folder.
+    echo   Unzip the whole Hp Victus EFI archive and run Installer.bak from inside it.
+    echo.
+    pause
+    exit /b 1
+)
+
+where pwsh.exe >nul 2>&1
+if errorlevel 1 (
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Installer.ps1" %*
+) else (
+    pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Installer.ps1" %*
+)
+
+echo.
+echo Press any key to close this window...
+pause >nul
+endlocal
